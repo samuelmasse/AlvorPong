@@ -6,7 +6,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\AlvorPong.App\AlvorPong.App.csproj" />
-        <ProjectReference Include="$(AlvorKitRoot)src\AlvorKit.Engine.Frontend\AlvorKit.Engine.Frontend.csproj" />
+        <ProjectReference Include="$(AlvorKitRoot)src\AlvorKit.Engine.OpenGL\AlvorKit.Engine.OpenGL.csproj" />
     </ItemGroup>
 
     <ItemGroup Condition="!Exists('$(BindingsRoot)\AlvorKit.MiniAudio.Backend\AlvorKit.MiniAudio.Backend.csproj')">
