@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AlvorPong.Dev",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build AlvorPong.Dev",
+      "program": "${workspaceFolder}/bin/AlvorPong.Dev/Debug/AlvorPong.Dev.dll",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "AlvorPong",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build AlvorPong",
+      "program": "${workspaceFolder}/bin/AlvorPong/Release/AlvorPong.dll",
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole"
+    }
+  ]
+}

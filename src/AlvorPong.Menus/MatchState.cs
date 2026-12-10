@@ -5,7 +5,6 @@ namespace AlvorPong;
 public class MatchState(
     RootBackbuffer backbuffer,
     RootKeyboard keyboard,
-    RootScreen screen,
     RootState state,
     RootUi ui,
     AppPauseMenu pauseMenu,
@@ -26,7 +25,6 @@ public class MatchState(
 
     public override void Load()
     {
-        screen.Title = "AlvorPong - Match";
         audio.StartServe();
     }
 

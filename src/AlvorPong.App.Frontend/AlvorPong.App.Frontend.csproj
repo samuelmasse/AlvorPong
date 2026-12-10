@@ -21,4 +21,11 @@
         <Using Include="System.Runtime.InteropServices" />
     </ItemGroup>
 
+    <ItemGroup>
+        <Content Include="..\..\res\Audio\*.mp3;..\..\res\Audio\*.ogg;..\..\res\Audio\*.wav">
+            <Link>Audio\%(Filename)%(Extension)</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
 </Project>

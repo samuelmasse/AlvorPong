@@ -1,20 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <OutputType>Exe</OutputType>
+        <OutputType>WinExe</OutputType>
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\AlvorPong.App\AlvorPong.App.csproj" />
         <ProjectReference Include="..\AlvorPong.Menus\AlvorPong.Menus.csproj" />
         <ProjectReference Include="$(AlvorKitRoot)src\AlvorKit.Engine.Loop\AlvorKit.Engine.Loop.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <Content Include="..\..\res\Audio\*.mp3;..\..\res\Audio\*.ogg;..\..\res\Audio\*.wav">
-            <Link>Audio\%(Filename)%(Extension)</Link>
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </Content>
     </ItemGroup>
 
 </Project>

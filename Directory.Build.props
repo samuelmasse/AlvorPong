@@ -1,6 +1,6 @@
 <Project>
 
-    <Import Project="$(MSBuildThisFileDirectory)..\..\AlvorKit\AlvorKit.Packages.props" />
+    <Import Project="$(MSBuildThisFileDirectory)..\AlvorKit\AlvorKit.Packages.props" />
 
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>
@@ -12,7 +12,7 @@
     </PropertyGroup>
 
     <PropertyGroup>
-        <AlvorPongRepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</AlvorPongRepositoryRoot>
+        <AlvorPongRepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)'))</AlvorPongRepositoryRoot>
         <AlvorKitRoot>$([System.IO.Path]::GetFullPath('$(AlvorPongRepositoryRoot)..\AlvorKit\'))</AlvorKitRoot>
         <BaseOutputPath>$(AlvorPongRepositoryRoot)bin\$(MSBuildProjectName)</BaseOutputPath>
         <BaseIntermediateOutputPath>$(AlvorPongRepositoryRoot)obj\$(MSBuildProjectName)</BaseIntermediateOutputPath>

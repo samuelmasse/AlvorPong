@@ -16,7 +16,6 @@ public class AppMenuState(
 
     public override void Load()
     {
-        screen.Title = "AlvorPong";
         screen.IsVSyncEnabled = true;
         menuNode = Node(ui.Default.Root)
             .SizeRelativeV((1, 1));

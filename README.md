@@ -82,7 +82,7 @@ ProjectReferences.
   ProjectReferences; no manual copying.
 - UI text layout settles on the first update, not the first render — automation that reads element
   positions from a frame-0 screenshot will click stale coordinates.
-- Everything else resolves cleanly across repos; see `src/Directory.Build.props` for the
+- Everything else resolves cleanly across repos; see `Directory.Build.props` for the
   `$(AlvorKitRoot)` wiring and the sibling-clone existence check.
 
 ## Repository solution
