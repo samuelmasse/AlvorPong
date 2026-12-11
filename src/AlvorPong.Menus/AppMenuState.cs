@@ -16,7 +16,7 @@ public class AppMenuState(
 
     public override void Load()
     {
-        screen.IsVSyncEnabled = true;
+        screen.VSyncMode = VSyncMode.On;
         menuNode = Node(ui.Default.Root)
             .SizeRelativeV((1, 1));
         {
