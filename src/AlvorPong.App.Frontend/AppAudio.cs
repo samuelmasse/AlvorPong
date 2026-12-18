@@ -1,111 +1,78 @@
 namespace AlvorPong;
 
-/// <summary>Owns the app-wide MiniAudio engine and a fixed pool of preloaded one-shot sounds.</summary>
+/// <summary>Owns the app-wide audio mixer and embedded one-shot sound effects.</summary>
 [App]
-public sealed unsafe class AppAudio(Ma ma) : IDisposable
+public class AppAudio(Ma ma) : IDisposable
 {
     private const int VoicesPerSound = 4;
     private const int SoundCount = (int)AppSound.MatchLoss + 1;
 
-    private readonly MaSound*[] sounds = new MaSound*[SoundCount * VoicesPerSound];
+    private readonly AudioMixer mixer = new(ma);
+    private readonly byte[]?[] clipBytes = new byte[]?[SoundCount];
+    private readonly AudioVoice?[] voices = new AudioVoice?[SoundCount * VoicesPerSound];
     private readonly int[] nextVoices = new int[SoundCount];
-    private MaEngine* engine;
     private bool enabled;
     private bool disposed;
 
+    /// <summary>Initializes the mixer and loads all embedded WAV resources.</summary>
     public void Load()
     {
-        engine = AllocateNativeObject<MaEngine>();
-        if (ma.EngineInit(null, engine) != MaResult.Success)
-        {
-            NativeMemory.Free(engine);
-            engine = null;
+        if (enabled || disposed)
             return;
-        }
+
+        if (!mixer.TryOpen(out _))
+            return;
 
         enabled = true;
-        LoadSounds();
+        var assembly = typeof(AppAudio).Assembly;
+
+        for (var sound = 0; sound < SoundCount; sound++)
+        {
+            var resourceName = $"Audio/{(AppSound)sound}.wav";
+
+            if (assembly.GetManifestResourceInfo(resourceName) != null)
+                clipBytes[sound] = MemoryPcmStream.ReadEmbeddedResource(assembly, resourceName);
+        }
     }
 
+    /// <summary>Plays a sound on its next round-robin voice.</summary>
     public void Play(AppSound sound)
     {
-        if (!enabled)
+        if (!enabled || disposed)
             return;
 
         var soundIndex = (int)sound;
-        var next = nextVoices[soundIndex];
-        nextVoices[soundIndex] = (next + 1) % VoicesPerSound;
+        var data = clipBytes[soundIndex];
 
-        var voice = sounds[soundIndex * VoicesPerSound + next];
-        if (voice == null)
+        if (data == null)
             return;
 
-        _ = ma.SoundStop(voice);
-        _ = ma.SoundSeekToPcmFrame(voice, 0);
-        _ = ma.SoundStart(voice);
+        var next = nextVoices[soundIndex];
+        nextVoices[soundIndex] = (next + 1) % VoicesPerSound;
+        var slot = soundIndex * VoicesPerSound + next;
+        var voice = voices[slot] ??= mixer.CreateVoice();
+        voice.TryPlayMemory(data, ".wav", AudioPlayOptions.OneShot(Volume(sound)), out _);
     }
 
+    /// <summary>Stops and frees all voices and the audio mixer.</summary>
     public void Dispose()
     {
         if (disposed)
             return;
 
         disposed = true;
-        for (var i = 0; i < sounds.Length; i++)
-            UnloadSound(ref sounds[i]);
 
-        if (engine != null)
+        for (var i = 0; i < voices.Length; i++)
         {
-            ma.EngineUninit(engine);
-            NativeMemory.Free(engine);
-            engine = null;
+            voices[i]?.Dispose();
+            voices[i] = null;
         }
 
+        mixer.Dispose();
         enabled = false;
     }
 
-    private void LoadSounds()
-    {
-        var root = Path.Combine(AppContext.BaseDirectory, "Audio");
-        for (var sound = 0; sound < SoundCount; sound++)
-        {
-            var soundId = (AppSound)sound;
-            var path = Path.Combine(root, $"{soundId}.wav");
-            if (!File.Exists(path))
-                continue;
-
-            for (var voice = 0; voice < VoicesPerSound; voice++)
-                LoadSound(sound * VoicesPerSound + voice, path, Volume(soundId));
-        }
-    }
-
-    private void LoadSound(int slot, string path, float volume)
-    {
-        var sound = AllocateNativeObject<MaSound>();
-        const MaSoundFlags flags = MaSoundFlags.SoundFlagNoSpatialization;
-
-        if (ma.SoundInitFromFile(engine, path, (uint)flags, null, null, sound) != MaResult.Success)
-        {
-            NativeMemory.Free(sound);
-            return;
-        }
-
-        ma.SoundSetVolume(sound, volume);
-        sounds[slot] = sound;
-    }
-
-    private void UnloadSound(ref MaSound* sound)
-    {
-        if (sound == null)
-            return;
-
-        _ = ma.SoundStop(sound);
-        ma.SoundUninit(sound);
-        NativeMemory.Free(sound);
-        sound = null;
-    }
-
-    private float Volume(AppSound sound) => sound switch
+    private static float Volume(AppSound sound) => sound switch
     {
         AppSound.MenuMove => 0.35f,
         AppSound.CountdownTick => 0.45f,
@@ -117,8 +84,4 @@ public sealed unsafe class AppAudio(Ma ma) : IDisposable
         AppSound.MatchLoss => 0.72f,
         _ => 0.6f,
     };
-
-    private T* AllocateNativeObject<T>()
-        where T : unmanaged =>
-        (T*)NativeMemory.AllocZeroed((nuint)sizeof(T));
 }
