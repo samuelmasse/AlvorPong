@@ -3,6 +3,8 @@ namespace AlvorPong;
 /// <summary>Builds the game-over card: winner, scoreboard, point tape, and rematch-first actions.</summary>
 [App]
 public class AppGameOverMenu(
+    RootInputPrompts prompts,
+    AppControls controls,
     AppMatchStart matchStart,
     AppMenuButton button,
     AppMenuReturn menuReturn,
@@ -29,7 +31,8 @@ public class AppGameOverMenu(
         const int colonFontSize = 30;
 
         Node(root, out var layer)
-            .Mutate(bl.S.ModalLayer);
+            .Mutate(bl.S.ModalLayer)
+            .IsFocusScopeV(true);
         {
             Node(layer, out var panel)
                 .Mutate(bl.S.ModalPanel)
@@ -89,10 +92,12 @@ public class AppGameOverMenu(
                 Tape(content);
                 Line(content, "point history — left · right", bl.S.MutedText, bl.S.Metrics.MutedFontSize, captionHeight);
 
-                button.Create(content, "Rematch", "Enter", true, () => matchStart.Run(view.Config))
+                var quickLabel = prompts.FormatPrimary(controls.QuickPlay.Id);
+                var backLabel = prompts.FormatPrimary(controls.Back.Id);
+                button.Create(content, "Rematch", quickLabel.Length > 0 ? quickLabel : null, true, () => matchStart.Run(view.Config))
                     .Mutate()
                     .MarginV((0, rematchMarginTop, 0, 0));
-                button.Create(content, "Main menu", "Esc", false, menuReturn.Run);
+                button.Create(content, "Main menu", backLabel.Length > 0 ? backLabel : null, false, menuReturn.Run);
             }
         }
 

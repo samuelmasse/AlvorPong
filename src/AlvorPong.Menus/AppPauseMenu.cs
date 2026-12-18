@@ -4,6 +4,8 @@ namespace AlvorPong;
 [App]
 public class AppPauseMenu(
     RootScreen screen,
+    RootInputPrompts prompts,
+    AppControls controls,
     AppMatchStart matchStart,
     AppMenuButton button,
     AppMenuReturn menuReturn,
@@ -19,6 +21,7 @@ public class AppPauseMenu(
 
         Node(root, out var layer)
             .Mutate(bl.S.ModalLayer)
+            .IsFocusScopeV(true)
             .OnPressF(view.Resume);
         {
             Node(layer, out var panel)
@@ -75,7 +78,8 @@ public class AppPauseMenu(
             {
                 ScoreReadout(content);
 
-                button.Create(content, "Resume", "Esc", true, view.Resume);
+                var backLabel = prompts.FormatPrimary(controls.Back.Id);
+                button.Create(content, "Resume", backLabel.Length > 0 ? backLabel : null, true, view.Resume);
                 button.Create(content, "Rematch", null, false, () => matchStart.Run(view.Config));
                 button.Create(content, "Main menu", null, false, menuReturn.Run);
                 button.Create(content, "Quit", null, false, screen.Close);
@@ -87,7 +91,7 @@ public class AppPauseMenu(
                     .SizeRelativeV((0, 0))
                     .SizeTextRelativeV((1, 0))
                     .SizeV((0, hintHeight))
-                    .TextV("Esc or a click outside resumes");
+                    .TextV(prompts.FormatTemplate("{Menu.Back} or a click outside resumes"));
             }
         }
 

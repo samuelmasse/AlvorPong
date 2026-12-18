@@ -4,9 +4,9 @@ namespace AlvorPong;
 [Match]
 public class MatchOverState(
     RootBackbuffer backbuffer,
-    RootKeyboard keyboard,
     RootUi ui,
     AppAudio audio,
+    AppControls controls,
     AppGameOverMenu menu,
     AppMatchStart matchStart,
     AppMenuReturn menuReturn,
@@ -17,9 +17,11 @@ public class MatchOverState(
     MatchEntLifetime ents) : State
 {
     private EntMut menuNode;
+    private InputContextLease menuLease;
 
     public override void Load()
     {
+        menuLease = controls.MenuContext.Acquire();
         menuNode = Node(ui.Default.Root)
             .SizeRelativeV((1, 1));
         {
@@ -29,6 +31,7 @@ public class MatchOverState(
 
     public override void Unload()
     {
+        menuLease.Dispose();
         NodesRemove(ui.Default.Root, menuNode);
         ui.Mouse.Release();
         ents.Unload();
@@ -36,12 +39,14 @@ public class MatchOverState(
 
     public override void Update(double delta)
     {
-        if (keyboard.IsKeyPressed(Keys.Enter))
+        if (!ui.Focus.IsKeyboardNavigation && controls.QuickPlay.WasPressed)
         {
             audio.Play(AppSound.MenuConfirm);
             matchStart.Run(config);
+            return;
         }
-        if (keyboard.IsKeyPressed(Keys.Escape))
+
+        if (controls.Back.WasPressed || ui.Input.Cancel.WasPressed)
         {
             audio.Play(AppSound.MenuConfirm);
             menuReturn.Run();

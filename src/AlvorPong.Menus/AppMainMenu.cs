@@ -6,6 +6,8 @@ public class AppMainMenu(
     RootMetrics metrics,
     RootScreen screen,
     RootText text,
+    RootInputPrompts prompts,
+    AppControls controls,
     AppMatchStart matchStart,
     AppMenuButton button,
     AppBlendUi bl,
@@ -47,6 +49,7 @@ public class AppMainMenu(
         void Splash(EntMut parent)
         {
             Node(parent, out var splash)
+                .IsFocusScopeV(true)
                 .AlignmentV(Alignment.Horizontal)
                 .SizeWeightTypeV(SizeWeightType.Self)
                 .SizeRelativeV((0, 0))
@@ -158,16 +161,16 @@ public class AppMainMenu(
                 .SizeV((actionColumnWidth, 0))
                 .InnerSpacingV(bl.S.Metrics.LooseSpacing);
             {
-                button.Create(actions, "Play vs AI", "Enter", true, () => matchStart.Run(new MatchConfig(RightIsAi: true)));
-                button.Create(actions, "Play two players", "T", false, () => matchStart.Run(new MatchConfig(RightIsAi: false)));
+                button.Create(actions, "Play vs AI", PromptOrNull(controls.QuickPlay.Id), true, () => matchStart.Run(new MatchConfig(RightIsAi: true)));
+                button.Create(actions, "Play two players", PromptOrNull(controls.TwoPlayers.Id), false, () => matchStart.Run(new MatchConfig(RightIsAi: false)));
 
                 Node(actions)
                     .SizeRelativeV((1, 0))
                     .SizeV((0, bl.S.Metrics.Hairline))
                     .ColorV(bl.S.Palette.Border);
 
-                button.Create(actions, "Toggle fullscreen", null, false, screen.ToggleFullscreen);
-                button.Create(actions, "Quit", "Esc", false, screen.Close);
+                button.Create(actions, "Toggle fullscreen", PromptOrNull(new("Engine", "ToggleFullscreen")), false, screen.ToggleFullscreen);
+                button.Create(actions, "Quit", PromptOrNull(controls.Back.Id), false, screen.Close);
             }
         }
 
@@ -193,11 +196,23 @@ public class AppMainMenu(
                     CaptionLabel(caption, "right is AI in solo");
                 }
 
-                KeyRow(card, "left paddle", "W", "S");
-                KeyRow(card, "right paddle", "I", "K");
-                KeyRow(card, "pause", "Esc", null);
+                KeyRow(card, "left paddle", PromptOrUnbound(controls.LeftPaddle.Id));
+                KeyRow(card, "right paddle", PromptOrUnbound(controls.RightPaddle.Id));
+                KeyRow(card, "pause", PromptOrUnbound(controls.Pause.Id));
                 TextRow(card, "win", "first to 5 points");
             }
+        }
+
+        string? PromptOrNull(InputActionId id)
+        {
+            var label = prompts.FormatPrimary(id);
+            return label.Length > 0 ? label : null;
+        }
+
+        string PromptOrUnbound(InputActionId id)
+        {
+            var label = prompts.FormatPrimary(id);
+            return label.Length > 0 ? label : "Unbound";
         }
 
         void CaptionLabel(EntMut parent, string value) =>
@@ -223,7 +238,7 @@ public class AppMainMenu(
             return row;
         }
 
-        void KeyRow(EntMut parent, string label, string firstKey, string? secondKey)
+        void KeyRow(EntMut parent, string label, string bindingLabel)
         {
             var row = ControlRow(parent, label);
             Node(row, out var value)
@@ -235,20 +250,7 @@ public class AppMainMenu(
                 Node(value)
                     .Mutate(s.KeyChip)
                     .AlignmentV(Alignment.Vertical)
-                    .TextV(firstKey);
-
-                if (secondKey != null)
-                {
-                    Node(value)
-                        .Mutate(bl.S.MutedLabel)
-                        .AlignmentV(Alignment.Vertical)
-                        .TextV("/");
-
-                    Node(value)
-                        .Mutate(s.KeyChip)
-                        .AlignmentV(Alignment.Vertical)
-                        .TextV(secondKey);
-                }
+                    .TextV(bindingLabel);
             }
         }
 
@@ -274,7 +276,7 @@ public class AppMainMenu(
             {
                 FooterLabel(footer, "AlvorPong 0.1 · AlvorKit sample");
                 Node(footer);
-                FooterLabel(footer, "Enter starts a quick match");
+                FooterLabel(footer, prompts.FormatTemplate("{Menu.QuickPlay} starts a quick match"));
             }
         }
 

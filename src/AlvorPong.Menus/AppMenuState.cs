@@ -4,19 +4,20 @@ namespace AlvorPong;
 [App]
 public class AppMenuState(
     RootBackbuffer backbuffer,
-    RootKeyboard keyboard,
     RootScreen screen,
     RootUi ui,
     AppAudio audio,
+    AppControls controls,
     AppMainMenu menu,
     AppMatchStart matchStart,
     AppBlendUi bl) : State
 {
     private EntMut menuNode;
+    private InputContextLease menuLease;
 
     public override void Load()
     {
-        screen.VSyncMode = VSyncMode.On;
+        menuLease = controls.MenuContext.Acquire();
         menuNode = Node(ui.Default.Root)
             .SizeRelativeV((1, 1));
         {
@@ -27,23 +28,28 @@ public class AppMenuState(
 
     public override void Unload()
     {
+        menuLease.Dispose();
         NodesRemove(ui.Default.Root, menuNode);
         ui.Mouse.Release();
     }
 
     public override void Update(double delta)
     {
-        if (keyboard.IsKeyPressed(Keys.Enter))
+        if (!ui.Focus.IsKeyboardNavigation && controls.QuickPlay.WasPressed)
         {
             audio.Play(AppSound.MenuConfirm);
             matchStart.Run(new MatchConfig(RightIsAi: true));
+            return;
         }
-        if (keyboard.IsKeyPressed(Keys.T))
+
+        if (controls.TwoPlayers.WasPressed)
         {
             audio.Play(AppSound.MenuConfirm);
             matchStart.Run(new MatchConfig(RightIsAi: false));
+            return;
         }
-        if (keyboard.IsKeyPressed(Keys.Escape))
+
+        if (controls.Back.WasPressed || ui.Input.Cancel.WasPressed)
         {
             audio.Play(AppSound.MenuConfirm);
             screen.Close();
