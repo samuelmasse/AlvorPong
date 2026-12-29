@@ -1,8 +1,15 @@
-var paths = new GameUserPaths("AlvorPong");
-RootLoop.Run<AlvorPong.RootLoadState>(
-    new GlfwOpenGLHost(),
-    new UiSetup(),
-    new EngineShortcutsSetup(),
-    new PerfOverlaySetup(),
-    new WindowConfigSetup(paths.WindowConfigPath),
-    new InputConfigSetup(paths.ControlsConfigPath));
+return GameLauncher.RunRelease<AlvorPong.RootLoadState>(
+    new()
+    {
+        GameName = AlvorPong.AlvorPongLaunchRegistration.GameName,
+        EnvPrefix = AlvorPong.AlvorPongLaunchRegistration.EnvPrefix,
+        Description = AlvorPong.AlvorPongLaunchRegistration.Description,
+        CreateGraphicsHost = static () => new GlfwOpenGLHost(),
+        CreateSharedSetups = static (_, _) =>
+        [
+            new UiSetup(),
+            new EngineShortcutsSetup(),
+            new PerfOverlaySetup(),
+        ],
+    },
+    args);
